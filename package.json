@@ -1,0 +1,51 @@
+{
+    "name": "@lunizunie/nd-array",
+    "version": "1.0.0",
+    "description": "A multidimensional array with row-major indexing and nested-array conversion.",
+    "keywords": [
+        "array",
+        "multidimensional",
+        "ndarray",
+        "matrix"
+    ],
+    "homepage": "https://github.com/LuniZunie/nd-array#readme",
+    "bugs": "https://github.com/LuniZunie/nd-array/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/LuniZunie/nd-array.git"
+    },
+    "license": "MIT",
+    "author": "LuniZunie",
+    "main": "index.js",
+    "types": "index.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./index.d.mts",
+                "default": "./index.mjs"
+            },
+            "require": {
+                "types": "./index.d.cts",
+                "default": "./index.js"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "index.js",
+        "index.mjs",
+        "index.d.ts",
+        "index.d.cts",
+        "index.d.mts"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=16"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "test": "node --test"
+    }
+}
