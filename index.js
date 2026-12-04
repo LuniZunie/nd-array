@@ -39,6 +39,20 @@ class NDArray {
         return ret;
     }
 
+    static fromFlat (flat, ...dims) {
+        if (!flat || !Number.isInteger(flat.length)) throw new TypeError("Expected an array-like");
+        const rev = typeof dims[dims.length - 1] === "boolean" ? dims.pop() : false;
+        const ret = new NDArray(...dims), data = ret.#data, len = data.length;
+        if (flat.length !== len) throw new RangeError(`Expected ${len} elements, got ${flat.length}`);
+
+        if (rev) {
+            const p = ret.#perm();
+            for (let k = 0; k < len; k++) data[p[k]] = flat[k];
+        } else for (let k = 0; k < len; k++) data[k] = flat[k];
+
+        return ret;
+    }
+
     get dims () { return this.#dims.slice(); }
     get rank () { return this.#dims.length; }
     get size () { return this.#data.length; }
@@ -56,7 +70,39 @@ class NDArray {
         return o;
     }
 
+    #perm () {
+        const dims = this.#dims, strides = this.#strides, n = dims.length, len = this.#data.length, ret = new Uint32Array(len), idx = new Array(n).fill(0);
+        for (let k = 0, o = 0; k < len; k++) {
+            ret[k] = o;
+            for (let i = 0; i < n; i++) {
+                o += strides[i];
+                if (++idx[i] < dims[i]) break;
+                o -= strides[i] * dims[i];
+                idx[i] = 0;
+            }
+        }
+
+        return ret;
+    }
+
     has (...idx) { return this.#off(idx) >= 0; }
+
+    findIndex (cb) {
+        const data = this.#data;
+        for (let k = 0, len = data.length; k < len; k++) if (cb(data[k], k)) return k;
+
+        return -1;
+    }
+
+    find (cb) {
+        const k = this.findIndex(cb);
+        return k < 0 ? undefined : this.#data[k];
+    }
+
+    findCoords (cb) {
+        const k = this.findIndex(cb);
+        return k < 0 ? undefined : this.coords(k);
+    }
 
     get (...idx) {
         const o = this.#off(idx);
@@ -100,7 +146,13 @@ class NDArray {
         return ret;
     }
 
-    toFlat () { return this.#data.slice(); }
+    toFlat (rev) {
+        const data = this.#data;
+        if (!rev) return data.slice();
+        const p = this.#perm(), len = p.length, ret = new Array(len);
+        for (let k = 0; k < len; k++) ret[k] = data[p[k]];
+        return ret;
+    }
 
     toNested () {
         const dims = this.#dims, data = this.#data, n = dims.length;
