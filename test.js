@@ -100,7 +100,8 @@ test("get returns undefined out of range", () => {
     const a = new NDArray(2, 3).fill(7);
     assert.equal(a.get(2, 0), undefined);
     assert.equal(a.get(0, 3), undefined);
-    assert.equal(a.get(-1, 0), undefined);
+    assert.equal(a.get(-3, 0), undefined);
+    assert.equal(a.get(0, -4), undefined);
     assert.equal(a.get(0, 1.5), undefined);
     assert.equal(a.get(NaN, 0), undefined);
     assert.equal(a.get("0", 0), undefined);
@@ -110,9 +111,23 @@ test("set throws RangeError out of range", () => {
     const a = new NDArray(2, 3);
     assert.throws(() => a.set(2, 0, 1), RangeError);
     assert.throws(() => a.set(0, 3, 1), RangeError);
-    assert.throws(() => a.set(-1, 0, 1), RangeError);
+    assert.throws(() => a.set(-3, 0, 1), RangeError);
+    assert.throws(() => a.set(0, -4, 1), RangeError);
     assert.throws(() => a.set(0, 0.5, 1), RangeError);
     assert.deepEqual(a.toFlat(), new Array(6).fill(undefined));
+});
+
+test("negative indices count from the end like Array.prototype.at", () => {
+    const a = NDArray.fromFlat([ 1, 2, 3, 4, 5, 6 ], 2, 3);
+    assert.equal(a.get(-1, -1), 6);
+    assert.equal(a.get(-2, 0), 1);
+    assert.equal(a.get(1, -3), 4);
+    assert.equal(a.has(-2, -3), true);
+    assert.equal(a.has(-3, 0), false);
+    assert.equal(a.has(0, -4), false);
+    a.set(-1, -2, 9);
+    assert.equal(a.get(1, 1), 9);
+    assert.equal(new NDArray(3, 0).has(0, -1), false);
 });
 
 test("wrong index count throws TypeError", () => {
@@ -131,7 +146,8 @@ test("has checks bounds only", () => {
     assert.equal(a.has(5, 0, 0), false);
     assert.equal(a.has(0, 6, 0), false);
     assert.equal(a.has(0, 0, 7), false);
-    assert.equal(a.has(-1, 0, 0), false);
+    assert.equal(a.has(-1, 0, 0), true);
+    assert.equal(a.has(-6, 0, 0), false);
     assert.equal(a.has(1.5, 0, 0), false);
 });
 

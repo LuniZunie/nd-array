@@ -62,8 +62,10 @@ class NDArray {
         if (idx.length !== n) throw new TypeError(`Expected ${n} indices, got ${idx.length}`);
         let o = 0;
         for (let i = 0; i < n; i++) {
-            const v = idx[i];
-            if (!Number.isInteger(v) || v < 0 || v >= dims[i]) return -1;
+            let v = idx[i];
+            if (!Number.isInteger(v)) return -1;
+            if (v < 0) v += dims[i];
+            if (v < 0 || v >= dims[i]) return -1;
             o += v * strides[i];
         }
 

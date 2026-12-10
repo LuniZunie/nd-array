@@ -56,13 +56,16 @@ a.set(1, 2, "x");
 a.get(1, 2);
 a.has(1, 2);
 a.has(2, 0);
+a.get(-1, -1);
+a.set(-1, 0, "y");
 ```
 
 - `set(...idx, value)` takes the value as its last argument and returns the array, so calls chain.
 - `get(...idx)` returns `undefined` when the position is out of range.
 - `set(...idx, value)` throws a `RangeError` when the position is out of range.
 - Passing the wrong number of indices to `get`, `set` or `has` throws a `TypeError`.
-- Indices must be integers. Negative numbers, fractions, `NaN` and strings count as out of range.
+- Indices must be integers. Fractions, `NaN` and strings count as out of range.
+- Negative indices count from the end of their dimension, like `Array.prototype.at`. `-1` is the last cell along that dimension, so `a.get(-1, -1)` reads the last row's last cell. A negative index below `-size` is out of range.
 - `has(...idx)` only checks bounds. A cell holding `undefined` still counts as inside.
 
 Because an unset cell and an out-of-range cell both read as `undefined`, use `has` when the difference matters.
@@ -173,9 +176,9 @@ This prints `NDArray(2x3) [ [ 0, 0, 0 ], [ 0, 0, 0 ] ]`.
 
 | Member | Description |
 | --- | --- |
-| `get(...idx)` | Read a cell, or `undefined` out of range. |
-| `set(...idx, value)` | Write a cell and return the array. |
-| `has(...idx)` | Whether a position is in bounds. |
+| `get(...idx)` | Read a cell, or `undefined` out of range. Negative indices count from the end. |
+| `set(...idx, value)` | Write a cell and return the array. Negative indices count from the end. |
+| `has(...idx)` | Whether a position is in bounds. Negative indices count from the end. |
 | `fill(value)` | Set every cell and return the array. |
 | `clone()` | Independent copy. |
 | `map(cb)` | New array from `cb(value, flatIndex)`. |
